@@ -1,0 +1,71 @@
+@{
+    ViewData["Title"] = "Create account";
+    Layout = "_AuthLayout";
+}
+
+<div class="auth-card" id="authCard">
+    <aside class="auth-brand">
+        <a class="brand-logo" href="#"><span class="brand-mark"><i class="bi bi-book-half"></i></span>Bookshelf</a>
+        <h2 class="brand-headline">Start your<br />collection today.</h2>
+        <p class="brand-typed"><span id="typed"></span><span class="caret"></span></p>
+        <ul class="brand-points">
+            <li><i class="bi bi-plus-circle"></i>Add books with covers and ratings</li>
+            <li><i class="bi bi-moon-stars"></i>Light and dark themes</li>
+            <li><i class="bi bi-download"></i>Export your library to CSV</li>
+        </ul>
+    </aside>
+
+    <section class="auth-form-wrap">
+        <h1 class="auth-title">Create your account</h1>
+        <p class="auth-sub">It takes less than a minute.</p>
+
+        <div id="authAlert" class="alert alert-danger d-none" role="alert"></div>
+
+        <form id="signupForm" novalidate>
+            <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="name" placeholder="Full name" autocomplete="name" required minlength="2" />
+                <label for="name">Full name</label>
+                <div class="invalid-feedback">Enter your name (at least 2 characters).</div>
+            </div>
+
+            <div class="form-floating mb-3">
+                <input type="email" class="form-control" id="email" placeholder="Email" autocomplete="username" required />
+                <label for="email">Email address</label>
+                <div class="invalid-feedback">Enter a valid email address.</div>
+            </div>
+
+            <div class="form-floating mb-2 position-relative">
+                <input type="password" class="form-control" id="password" placeholder="Password" autocomplete="new-password" required minlength="8" />
+                <label for="password">Password</label>
+                <button type="button" class="pw-toggle" data-toggle-password="password" aria-label="Show or hide password">
+                    <i class="bi bi-eye"></i>
+                </button>
+                <div class="invalid-feedback">Use at least 8 characters.</div>
+            </div>
+
+            <div class="strength mb-3" aria-live="polite">
+                <div class="strength-track"><div class="strength-bar" id="strengthBar"></div></div>
+                <small id="strengthText" class="text-secondary">Password strength</small>
+            </div>
+
+            <div class="form-floating mb-3 position-relative">
+                <input type="password" class="form-control" id="confirm" placeholder="Confirm password" autocomplete="new-password" required />
+                <label for="confirm">Confirm password</label>
+                <div class="invalid-feedback">The passwords don't match.</div>
+            </div>
+
+            <div class="form-check mb-4">
+                <input class="form-check-input" type="checkbox" id="terms" required />
+                <label class="form-check-label" for="terms">I agree to the terms of use</label>
+                <div class="invalid-feedback">Please accept the terms to continue.</div>
+            </div>
+
+            <button type="submit" class="btn btn-brand w-100" id="submitBtn">
+                <span class="btn-label">Create account</span>
+                <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
+            </button>
+        </form>
+
+        <p class="auth-switch">Already have an account? <a asp-action="Login">Sign in</a></p>
+    </section>
+</div>

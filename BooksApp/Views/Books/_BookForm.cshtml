@@ -1,0 +1,107 @@
+@model Book
+@* Shared form fields + live cover preview, used by Create and Edit *@
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<input type="hidden" asp-for="Id" />
+
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        <div class="row g-3">
+            <div class="col-12">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" placeholder="e.g. Animal Farm" autocomplete="off" />
+                <span asp-validation-for="Title" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 col-md-7">
+                <label asp-for="Author" class="form-label"></label>
+                <input asp-for="Author" class="form-control" placeholder="e.g. George Orwell" autocomplete="off" />
+                <span asp-validation-for="Author" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 col-md-5">
+                <label asp-for="Genre" class="form-label"></label>
+                <select asp-for="Genre" class="form-select" asp-items="@(Genres.All.Select(g => new SelectListItem(g, g)))"></select>
+                <span asp-validation-for="Genre" class="text-danger small"></span>
+            </div>
+
+            <div class="col-6">
+                <label asp-for="Price" class="form-label"></label>
+                <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <input asp-for="Price" class="form-control" type="number" step="0.01" min="0" max="10000" />
+                </div>
+                <span asp-validation-for="Price" class="text-danger small"></span>
+            </div>
+
+            <div class="col-6">
+                <label asp-for="PublishedDate" class="form-label"></label>
+                <input asp-for="PublishedDate" class="form-control" type="date" />
+                <span asp-validation-for="PublishedDate" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12">
+                <label class="form-label d-block">Your rating</label>
+                <div class="star-input" role="radiogroup" aria-label="Rating">
+                    @for (var i = 5; i >= 1; i--)
+                    {
+                        <input type="radio" class="visually-hidden" asp-for="Rating" value="@i" id="star@(i)" />
+                        <label for="star@(i)" title="@i star@(i == 1 ? "" : "s")"><i class="bi bi-star-fill"></i></label>
+                    }
+                </div>
+                <span asp-validation-for="Rating" class="text-danger small d-block"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3" maxlength="500"
+                          placeholder="What is this book about?"></textarea>
+                <div class="d-flex justify-content-between">
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                    <small class="text-muted ms-auto"><span id="descCount">0</span>/500</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="preview-wrap">
+            <p class="preview-label">Live preview</p>
+            <div class="book-card preview-card">
+                <div class="book-cover" id="pvCover">
+                    <i class="bi bi-journal-bookmark cover-icon" id="pvIcon"></i>
+                    <span class="cover-title" id="pvTitle">Book title</span>
+                    <span class="cover-author" id="pvAuthor">Author name</span>
+                </div>
+                <div class="book-body">
+                    <span class="genre-pill" id="pvGenre">Genre</span>
+                    <div class="book-meta mt-2"><span class="price-tag" id="pvPrice">$0.00</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var styles = @Html.Raw(BookUi.StylesJson());
+        function $(id) { return document.getElementById(id); }
+        function update() {
+            var g = $('Genre').value, st = styles[g] || styles['Other'];
+            $('pvCover').style.setProperty('--c1', st.From);
+            $('pvCover').style.setProperty('--c2', st.To);
+            $('pvGenre').style.setProperty('--c1', st.From);
+            $('pvIcon').className = 'bi ' + st.Icon + ' cover-icon';
+            $('pvTitle').textContent = $('Title').value || 'Book title';
+            $('pvAuthor').textContent = $('Author').value || 'Author name';
+            $('pvGenre').textContent = g;
+            $('pvPrice').textContent = '$' + (parseFloat($('Price').value) || 0).toFixed(2);
+            $('descCount').textContent = $('Description').value.length;
+        }
+        ['Title', 'Author', 'Genre', 'Price', 'Description'].forEach(function (id) {
+            $(id).addEventListener('input', update);
+            $(id).addEventListener('change', update);
+        });
+        update();
+    })();
+</script>

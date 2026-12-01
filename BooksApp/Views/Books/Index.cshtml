@@ -1,0 +1,160 @@
+@model BookIndexViewModel
+@{
+    ViewData["Title"] = "Library";
+}
+
+<section class="page-head">
+    <div>
+        <p class="greeting mb-1"><span data-greeting>Welcome</span>, <span data-user-first>reader</span></p>
+        <h1 class="page-title">Your library</h1>
+    </div>
+    <a asp-action="Create" class="btn btn-brand"><i class="bi bi-plus-lg me-1"></i>Add a book</a>
+</section>
+
+<section class="row g-3 mb-4" aria-label="Library statistics">
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <i class="bi bi-collection"></i>
+            <div class="stat-value" data-count="@Model.TotalBooks">0</div>
+            <div class="stat-label">Books</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <i class="bi bi-cash-stack"></i>
+            <div class="stat-value"><span>$</span><span data-count="@Model.TotalValue.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" data-decimals="2">0</span></div>
+            <div class="stat-label">Library value</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <i class="bi bi-star"></i>
+            <div class="stat-value"><span data-count="@Model.AverageRating.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)" data-decimals="1">0</span><small>/5</small></div>
+            <div class="stat-label">Average rating</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <i class="bi bi-bookmark-star"></i>
+            <div class="stat-value stat-text">@Model.TopGenre</div>
+            <div class="stat-label">Top genre</div>
+        </div>
+    </div>
+</section>
+
+<form asp-action="Index" method="get" class="toolbar" role="search" id="filterForm">
+    <div class="input-group search-box">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="search" id="searchInput" name="searchString" value="@Model.Search" class="form-control"
+               placeholder="Search title or author  ( press / )" aria-label="Search by title or author" />
+    </div>
+
+    <select name="genre" class="form-select" aria-label="Filter by genre" onchange="this.form.submit()">
+        <option value="">All genres</option>
+        @foreach (var g in Genres.All)
+        {
+            <option value="@g" selected="@(Model.Genre == g)">@g</option>
+        }
+    </select>
+
+    <select name="sort" class="form-select" aria-label="Sort books" onchange="this.form.submit()">
+        <option value="title" selected="@(Model.Sort == "title")">Title A-Z</option>
+        <option value="title_desc" selected="@(Model.Sort == "title_desc")">Title Z-A</option>
+        <option value="rating" selected="@(Model.Sort == "rating")">Top rated</option>
+        <option value="newest" selected="@(Model.Sort == "newest")">Newest first</option>
+        <option value="oldest" selected="@(Model.Sort == "oldest")">Oldest first</option>
+        <option value="price_asc" selected="@(Model.Sort == "price_asc")">Price: low to high</option>
+        <option value="price_desc" selected="@(Model.Sort == "price_desc")">Price: high to low</option>
+    </select>
+
+    <button type="submit" class="btn btn-brand">Search</button>
+    @if (Model.HasFilters)
+    {
+        <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+    }
+
+    <div class="toolbar-end">
+        <button type="button" class="btn btn-outline-secondary" id="favOnly" aria-pressed="false" title="Show favourites only">
+            <i class="bi bi-heart"></i><span class="d-none d-sm-inline ms-1">Favourites</span>
+        </button>
+        <div class="btn-group" role="group" aria-label="Layout">
+            <button type="button" class="btn btn-outline-secondary" data-view="grid" title="Grid view"><i class="bi bi-grid-3x3-gap"></i></button>
+            <button type="button" class="btn btn-outline-secondary" data-view="list" title="List view"><i class="bi bi-list-ul"></i></button>
+        </div>
+    </div>
+</form>
+
+@if (Model.HasFilters)
+{
+    <p class="result-note">
+        @Model.Books.Count @(Model.Books.Count == 1 ? "result" : "results")
+        @if (!string.IsNullOrWhiteSpace(Model.Search)) { <text>for <strong>&ldquo;@Model.Search&rdquo;</strong></text> }
+        @if (!string.IsNullOrWhiteSpace(Model.Genre)) { <text>in <strong>@Model.Genre</strong></text> }
+    </p>
+}
+
+@if (!Model.Books.Any())
+{
+    <div class="empty-state">
+        <i class="bi bi-journal-x"></i>
+        @if (Model.HasFilters)
+        {
+            <h2 class="h5">Nothing matches your search</h2>
+            <p class="text-muted">Try part of a title, an author's last name, or a different genre.</p>
+            <a asp-action="Index" class="btn btn-outline-primary">Show all books</a>
+        }
+        else
+        {
+            <h2 class="h5">Your library is empty</h2>
+            <p class="text-muted">Add your first book to get started.</p>
+            <a asp-action="Create" class="btn btn-brand">Add a book</a>
+        }
+    </div>
+}
+else
+{
+    <div class="row g-4 books-grid" id="booksGrid">
+        @foreach (var item in Model.Books)
+        {
+            var st = BookUi.Style(item.Genre);
+            <div class="col-12 col-sm-6 col-lg-4 col-xl-3 book-col" data-book-id="@item.Id">
+                <article class="book-card h-100">
+                    <a asp-action="Details" asp-route-id="@item.Id" class="book-cover" style="--c1:@st.From;--c2:@st.To" aria-label="View @item.Title">
+                        <i class="bi @st.Icon cover-icon"></i>
+                        <span class="cover-title">@item.Title</span>
+                        <span class="cover-author">@item.Author</span>
+                    </a>
+                    <div class="book-body">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <span class="genre-pill" style="--c1:@st.From">@item.Genre</span>
+                            <button type="button" class="fav-btn" data-fav-id="@item.Id" aria-pressed="false" aria-label="Add @item.Title to favourites">
+                                <i class="bi bi-heart"></i>
+                            </button>
+                        </div>
+                        <h2 class="book-title"><a asp-action="Details" asp-route-id="@item.Id">@item.Title</a></h2>
+                        <p class="book-author">@item.Author</p>
+                        <partial name="_Stars" model="item.Rating" />
+                        <div class="book-meta">
+                            <span class="price-tag">$@item.Price.ToString("N2")</span>
+                            <span><i class="bi bi-calendar3 me-1"></i>@item.PublishedDate.Year</span>
+                        </div>
+                    </div>
+                    <div class="book-actions">
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary" title="Details"><i class="bi bi-eye"></i></a>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary flex-fill"><i class="bi bi-pencil me-1"></i>Edit</a>
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal"
+                                data-id="@item.Id" data-title="@item.Title" title="Delete"><i class="bi bi-trash"></i></button>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+
+    <div class="empty-state d-none" id="noFavs">
+        <i class="bi bi-heart"></i>
+        <h2 class="h5">No favourites here yet</h2>
+        <p class="text-muted mb-0">Tap the heart on any book to save it to your account.</p>
+    </div>
+}
+
+<partial name="_DeleteModal" />

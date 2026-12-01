@@ -1,0 +1,18 @@
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form asp-controller="Books" asp-action="Delete" method="post" class="modal-content">
+            <input type="hidden" name="id" id="deleteId" />
+            <div class="modal-header border-0 pb-0">
+                <h2 class="modal-title h5" id="deleteModalLabel">Delete this book?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <span id="deleteTitle" class="fw-semibold"></span> will be permanently removed from the library.
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep book</button>
+                <button type="submit" class="btn btn-danger">Delete book</button>
+            </div>
+        </form>
+    </div>
+</div>

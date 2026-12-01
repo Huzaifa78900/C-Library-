@@ -1,0 +1,59 @@
+@{
+    ViewData["Title"] = "Sign in";
+    Layout = "_AuthLayout";
+}
+
+<div class="auth-card" id="authCard">
+    <aside class="auth-brand">
+        <a class="brand-logo" href="#"><span class="brand-mark"><i class="bi bi-book-half"></i></span>Bookshelf</a>
+        <h2 class="brand-headline">Your library,<br />always in order.</h2>
+        <p class="brand-typed"><span id="typed"></span><span class="caret"></span></p>
+        <ul class="brand-points">
+            <li><i class="bi bi-search"></i>Find any book in seconds</li>
+            <li><i class="bi bi-heart"></i>Save favourites to your account</li>
+            <li><i class="bi bi-graph-up"></i>See your collection at a glance</li>
+        </ul>
+    </aside>
+
+    <section class="auth-form-wrap">
+        <h1 class="auth-title">Welcome back</h1>
+        <p class="auth-sub">Sign in to manage your library.</p>
+
+        <div id="authAlert" class="alert alert-danger d-none" role="alert"></div>
+
+        <form id="loginForm" novalidate>
+            <div class="form-floating mb-3">
+                <input type="email" class="form-control" id="email" placeholder="Email" autocomplete="username" required />
+                <label for="email">Email address</label>
+                <div class="invalid-feedback">Enter a valid email address.</div>
+            </div>
+
+            <div class="form-floating mb-3 position-relative">
+                <input type="password" class="form-control" id="password" placeholder="Password" autocomplete="current-password" required />
+                <label for="password">Password</label>
+                <button type="button" class="pw-toggle" data-toggle-password="password" aria-label="Show or hide password">
+                    <i class="bi bi-eye"></i>
+                </button>
+                <div class="invalid-feedback">Enter your password.</div>
+            </div>
+
+            <div class="form-check mb-4">
+                <input class="form-check-input" type="checkbox" id="remember" checked />
+                <label class="form-check-label" for="remember">Keep me signed in for 30 days</label>
+            </div>
+
+            <button type="submit" class="btn btn-brand w-100" id="submitBtn">
+                <span class="btn-label">Sign in</span>
+                <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
+            </button>
+        </form>
+
+        <div class="divider"><span>or</span></div>
+
+        <button type="button" class="btn btn-ghost w-100" id="demoBtn">
+            <i class="bi bi-lightning-charge me-1"></i>Try the demo account
+        </button>
+
+        <p class="auth-switch">New to Bookshelf? <a asp-action="Signup">Create an account</a></p>
+    </section>
+</div>

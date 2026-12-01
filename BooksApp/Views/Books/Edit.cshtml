@@ -1,0 +1,30 @@
+@model Book
+@{
+    ViewData["Title"] = "Edit book";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-10">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-action="Index">Library</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Edit book</li>
+            </ol>
+        </nav>
+
+        <div class="card form-card">
+            <div class="card-header bg-transparent py-3">
+                <h1 class="h4 mb-0 font-display">Edit book</h1>
+            </div>
+            <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+                <div class="card-body p-4">
+                    <partial name="_BookForm" model="Model" />
+                </div>
+                <div class="card-footer bg-transparent d-flex flex-column flex-sm-row justify-content-end gap-2 p-3">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-brand">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
